@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Management System - Hibernate CRUD</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Header / Navbar -->
+    <header class="gradient-bg text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="p-2 bg-indigo-600 rounded-lg shadow-md">
+                    <i data-lucide="users" class="w-6 h-6 text-white"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight">Hibernate CRUD</h1>
+                    <p class="text-xs text-slate-300">Employee Management System</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-4">
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                    <span class="w-2 h-2 mr-1.5 bg-emerald-400 rounded-full animate-pulse"></span>
+                    Live on Vercel
+                </span>
+                <a href="https://github.com/padmaja1991/hibernate-crud" target="_blank" class="text-slate-300 hover:text-white transition flex items-center space-x-1 text-sm bg-slate-800/80 px-3 py-1.5 rounded-lg border border-slate-700 hover:border-slate-600">
+                    <i data-lucide="github" class="w-4 h-4"></i>
+                    <span>GitHub</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full">
+        
+        <!-- Stats Row -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Employees</p>
+                    <h3 id="statTotalEmp" class="text-2xl font-bold text-slate-800 mt-1">0</h3>
+                </div>
+                <div class="p-3 bg-indigo-50 text-indigo-600 rounded-xl">
+                    <i data-lucide="user-check" class="w-6 h-6"></i>
+                </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Payroll</p>
+                    <h3 id="statTotalPayroll" class="text-2xl font-bold text-slate-800 mt-1">$0</h3>
+                </div>
+                <div class="p-3 bg-emerald-50 text-emerald-600 rounded-xl">
+                    <i data-lucide="dollar-sign" class="w-6 h-6"></i>
+                </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Avg. Salary</p>
+                    <h3 id="statAvgSalary" class="text-2xl font-bold text-slate-800 mt-1">$0</h3>
+                </div>
+                <div class="p-3 bg-amber-50 text-amber-600 rounded-xl">
+                    <i data-lucide="trending-up" class="w-6 h-6"></i>
+                </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Designations</p>
+                    <h3 id="statTotalRoles" class="text-2xl font-bold text-slate-800 mt-1">0</h3>
+                </div>
+                <div class="p-3 bg-purple-50 text-purple-600 rounded-xl">
+                    <i data-lucide="briefcase" class="w-6 h-6"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <!-- Left Column: Add Employee Form -->
+            <div class="lg:col-span-4">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                    <div class="flex items-center space-x-2 border-b border-slate-100 pb-4 mb-5">
+                        <i data-lucide="user-plus" class="w-5 h-5 text-indigo-600"></i>
+                        <h2 class="text-lg font-bold text-slate-800">Add New Employee</h2>
+                    </div>
+
+                    <form id="addEmpForm" class="space-y-4" onsubmit="handleAddEmployee(event)">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1.5" for="ename">Employee Name</label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                                    <i data-lucide="user" class="w-4 h-4"></i>
+                                </span>
+                                <input type="text" id="ename" required placeholder="e.g. John Doe"
+                                    class="w-full pl-9 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1.5" for="esal">Salary ($)</label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                                    <i data-lucide="badge-dollar-sign" class="w-4 h-4"></i>
+                                </span>
+                                <input type="number" step="0.01" min="0" id="esal" required placeholder="e.g. 75000"
+                                    class="w-full pl-9 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1.5" for="desig">Designation</label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                                    <i data-lucide="briefcase" class="w-4 h-4"></i>
+                                </span>
+                                <input type="text" id="desig" required placeholder="e.g. Senior Software Engineer"
+                                    class="w-full pl-9 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition">
+                            </div>
+                        </div>
+
+                        <button type="submit"
+                            class="w-full mt-2 bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 px-4 rounded-xl shadow-sm hover:shadow transition flex items-center justify-center space-x-2">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                            <span>Save Employee</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Right Column: Employee Table & Filter -->
+            <div class="lg:col-span-8 space-y-6">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                    
+                    <!-- Search and Actions Bar -->
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 mb-6">
+                        <div class="relative w-full sm:w-72">
+                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                                <i data-lucide="search" class="w-4 h-4"></i>
+                            </span>
+                            <input type="text" id="searchInput" oninput="renderTable()" placeholder="Search by name, ID or role..."
+                                class="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition">
+                        </div>
+
+                        <div class="flex items-center space-x-2 w-full sm:w-auto justify-end">
+                            <button onclick="resetSampleData()" class="text-xs font-medium text-slate-600 hover:text-indigo-600 bg-slate-100 hover:bg-indigo-50 px-3 py-2 rounded-xl transition flex items-center space-x-1">
+                                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                                <span>Reset Sample Data</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Table -->
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-slate-100">
+                            <thead>
+                                <tr class="bg-slate-50/70 text-slate-500 text-xs font-semibold uppercase tracking-wider text-left">
+                                    <th class="py-3.5 px-4 rounded-l-xl">ID</th>
+                                    <th class="py-3.5 px-4">Name</th>
+                                    <th class="py-3.5 px-4">Designation</th>
+                                    <th class="py-3.5 px-4">Salary</th>
+                                    <th class="py-3.5 px-4 text-right rounded-r-xl">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="empTableBody" class="divide-y divide-slate-100 text-sm text-slate-700">
+                                <!-- Dynamic rows -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Empty State -->
+                    <div id="emptyState" class="hidden text-center py-12">
+                        <div class="w-12 h-12 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mx-auto mb-3">
+                            <i data-lucide="inbox" class="w-6 h-6"></i>
+                        </div>
+                        <h4 class="text-base font-semibold text-slate-700">No Employees Found</h4>
+                        <p class="text-xs text-slate-400 mt-1">Add a new record using the form on the left.</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Edit Employee Modal -->
+    <div id="editModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 transform transition-all">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                <div class="flex items-center space-x-2">
+                    <i data-lucide="edit" class="w-5 h-5 text-indigo-600"></i>
+                    <h3 class="text-lg font-bold text-slate-800">Edit Employee</h3>
+                </div>
+                <button onclick="closeEditModal()" class="text-slate-400 hover:text-slate-600 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="editEmpForm" class="space-y-4" onsubmit="handleUpdateEmployee(event)">
+                <input type="hidden" id="editEid">
+                
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1.5" for="editEname">Employee Name</label>
+                    <input type="text" id="editEname" required
+                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1.5" for="editEsal">Salary ($)</label>
+                    <input type="number" step="0.01" min="0" id="editEsal" required
+                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1.5" for="editDesig">Designation</label>
+                    <input type="text" id="editDesig" required
+                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition">
+                </div>
+
+                <div class="flex items-center justify-end space-x-3 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="closeEditModal()"
+                        class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition">
+                        Cancel
+                    </button>
+                    <button type="submit"
+                        class="px-4 py-2 text-sm font-medium bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-sm transition">
+                        Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl z-50 flex items-center space-x-2 text-sm transform transition-all duration-300 translate-y-20 opacity-0">
+        <i id="toastIcon" data-lucide="check-circle" class="w-5 h-5 text-emerald-400"></i>
+        <span id="toastMsg">Operation successful</span>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-400 mt-auto">
+        <p>Employee Management System &bull; Java Hibernate CRUD &bull; Hosted on Vercel</p>
+    </footer>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        const STORAGE_KEY = 'hibernate_crud_employees';
+
+        const defaultEmployees = [
+            { eid: 101, ename: "Padmaja Ruthwika", esal: 95000, desig: "Senior Java Developer" },
+            { eid: 102, ename: "Alex Morgan", esal: 82000, desig: "Full Stack Engineer" },
+            { eid: 103, ename: "Sarah Connor", esal: 74000, desig: "Database Administrator" },
+            { eid: 104, ename: "David Miller", esal: 68000, desig: "QA Automation Engineer" }
+        ];
+
+        function getEmployees() {
+            const data = localStorage.getItem(STORAGE_KEY);
+            if (!data) {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultEmployees));
+                return defaultEmployees;
+            }
+            try {
+                return JSON.parse(data);
+            } catch (e) {
+                return defaultEmployees;
+            }
+        }
+
+        function saveEmployees(list) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+            updateStats();
+            renderTable();
+        }
+
+        function resetSampleData() {
+            saveEmployees(defaultEmployees);
+            showToast("Reset to sample records!", "check-circle", "text-emerald-400");
+        }
+
+        function updateStats() {
+            const employees = getEmployees();
+            const totalEmp = employees.length;
+            const totalPayroll = employees.reduce((sum, e) => sum + Number(e.esal || 0), 0);
+            const avgSalary = totalEmp > 0 ? (totalPayroll / totalEmp) : 0;
+            const uniqueRoles = new Set(employees.map(e => (e.desig || '').trim().toLowerCase())).size;
+
+            document.getElementById('statTotalEmp').innerText = totalEmp;
+            document.getElementById('statTotalPayroll').innerText = '$' + totalPayroll.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+            document.getElementById('statAvgSalary').innerText = '$' + avgSalary.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+            document.getElementById('statTotalRoles').innerText = uniqueRoles;
+        }
+
+        function renderTable() {
+            const query = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+            const employees = getEmployees();
+            const filtered = employees.filter(e => 
+                String(e.eid).includes(query) ||
+                (e.ename && e.ename.toLowerCase().includes(query)) ||
+                (e.desig && e.desig.toLowerCase().includes(query))
+            );
+
+            const tbody = document.getElementById('empTableBody');
+            const emptyState = document.getElementById('emptyState');
+            tbody.innerHTML = '';
+
+            if (filtered.length === 0) {
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+                filtered.forEach(emp => {
+                    const tr = document.createElement('tr');
+                    tr.className = 'hover:bg-slate-50/80 transition group';
+                    tr.innerHTML = `
+                        <td class="py-3.5 px-4 font-mono font-medium text-indigo-600">#${emp.eid}</td>
+                        <td class="py-3.5 px-4 font-semibold text-slate-800">${escapeHtml(emp.ename)}</td>
+                        <td class="py-3.5 px-4 text-slate-600">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">
+                                ${escapeHtml(emp.desig)}
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-4 font-medium text-emerald-600">$${Number(emp.esal).toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                        <td class="py-3.5 px-4 text-right space-x-2">
+                            <button onclick="openEditModal(${emp.eid})" class="p-1.5 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition" title="Edit Employee">
+                                <i data-lucide="edit-3" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="deleteEmployee(${emp.eid})" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition" title="Delete Employee">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+            lucide.createIcons();
+        }
+
+        function handleAddEmployee(e) {
+            e.preventDefault();
+            const ename = document.getElementById('ename').value.trim();
+            const esal = parseFloat(document.getElementById('esal').value);
+            const desig = document.getElementById('desig').value.trim();
+
+            if (!ename || isNaN(esal) || !desig) return;
+
+            const employees = getEmployees();
+            const maxId = employees.reduce((max, emp) => Math.max(max, Number(emp.eid) || 0), 100);
+            const newEmp = {
+                eid: maxId + 1,
+                ename: ename,
+                esal: esal,
+                desig: desig
+            };
+
+            employees.push(newEmp);
+            saveEmployees(employees);
+            document.getElementById('addEmpForm').reset();
+            showToast(`Employee "${ename}" added successfully!`, "check-circle", "text-emerald-400");
+        }
+
+        function deleteEmployee(eid) {
+            const employees = getEmployees();
+            const emp = employees.find(e => e.eid === eid);
+            if (!emp) return;
+
+            if (confirm(`Are you sure you want to delete ${emp.ename} (ID: ${eid})?`)) {
+                const updated = employees.filter(e => e.eid !== eid);
+                saveEmployees(updated);
+                showToast(`Employee #${eid} deleted`, "trash-2", "text-rose-400");
+            }
+        }
+
+        function openEditModal(eid) {
+            const employees = getEmployees();
+            const emp = employees.find(e => e.eid === eid);
+            if (!emp) return;
+
+            document.getElementById('editEid').value = emp.eid;
+            document.getElementById('editEname').value = emp.ename;
+            document.getElementById('editEsal').value = emp.esal;
+            document.getElementById('editDesig').value = emp.desig;
+
+            document.getElementById('editModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeEditModal() {
+            document.getElementById('editModal').classList.add('hidden');
+        }
+
+        function handleUpdateEmployee(e) {
+            e.preventDefault();
+            const eid = parseInt(document.getElementById('editEid').value, 10);
+            const ename = document.getElementById('editEname').value.trim();
+            const esal = parseFloat(document.getElementById('editEsal').value);
+            const desig = document.getElementById('editDesig').value.trim();
+
+            const employees = getEmployees();
+            const index = employees.findIndex(emp => emp.eid === eid);
+            if (index !== -1) {
+                employees[index] = { eid, ename, esal, desig };
+                saveEmployees(employees);
+                closeEditModal();
+                showToast(`Employee #${eid} updated successfully!`, "check-circle", "text-emerald-400");
+            }
+        }
+
+        function showToast(msg, icon = "check-circle", iconColor = "text-emerald-400") {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMsg');
+            const toastIcon = document.getElementById('toastIcon');
+
+            toastMsg.innerText = msg;
+            toastIcon.setAttribute('data-lucide', icon);
+            toastIcon.className = `w-5 h-5 ${iconColor}`;
+            lucide.createIcons();
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.innerText = text || '';
+            return div.innerHTML;
+        }
+
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', () => {
+            updateStats();
+            renderTable();
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
